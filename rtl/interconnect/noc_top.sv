@@ -248,36 +248,36 @@ module noc_top (
                     .rst_n          (rst_n),
                     
                     // North port
-                    .in_n_flit      (router_out_n[router_id - MESH_COLS]),
-                    .in_n_valid     (router_out_n_valid[router_id - MESH_COLS]),
+                    .in_n_flit      (row > 0 ? router_out_s[router_id - MESH_COLS] : '0),
+                    .in_n_valid     (row > 0 ? router_out_s_valid[router_id - MESH_COLS] : 1'b0),
                     .in_n_ready     (router_in_n_ready[router_id]),
-                    .out_n_flit     (router_in_n[router_id]),
-                    .out_n_valid    (router_in_n_valid[router_id]),
-                    .out_n_ready    (router_out_n_ready[router_id - MESH_COLS]),
+                    .out_n_flit     (router_out_n[router_id]),
+                    .out_n_valid    (router_out_n_valid[router_id]),
+                    .out_n_ready    (row > 0 ? router_in_s_ready[router_id - MESH_COLS] : 1'b0),
                     
                     // South port
-                    .in_s_flit      (router_out_s[router_id + MESH_COLS]),
-                    .in_s_valid     (router_out_s_valid[router_id + MESH_COLS]),
+                    .in_s_flit      (row < MESH_ROWS-1 ? router_out_n[router_id + MESH_COLS] : '0),
+                    .in_s_valid     (row < MESH_ROWS-1 ? router_out_n_valid[router_id + MESH_COLS] : 1'b0),
                     .in_s_ready     (router_in_s_ready[router_id]),
-                    .out_s_flit     (router_in_s[router_id]),
-                    .out_s_valid    (router_in_s_valid[router_id]),
-                    .out_s_ready    (router_out_s_ready[router_id + MESH_COLS]),
+                    .out_s_flit     (router_out_s[router_id]),
+                    .out_s_valid    (router_out_s_valid[router_id]),
+                    .out_s_ready    (row < MESH_ROWS-1 ? router_in_n_ready[router_id + MESH_COLS] : 1'b0),
                     
                     // East port
-                    .in_e_flit      (router_out_e[router_id + 1]),
-                    .in_e_valid     (router_out_e_valid[router_id + 1]),
+                    .in_e_flit      (col < MESH_COLS-1 ? router_out_w[router_id + 1] : '0),
+                    .in_e_valid     (col < MESH_COLS-1 ? router_out_w_valid[router_id + 1] : 1'b0),
                     .in_e_ready     (router_in_e_ready[router_id]),
-                    .out_e_flit     (router_in_e[router_id]),
-                    .out_e_valid    (router_in_e_valid[router_id]),
-                    .out_e_ready    (router_out_e_ready[router_id + 1]),
+                    .out_e_flit     (router_out_e[router_id]),
+                    .out_e_valid    (router_out_e_valid[router_id]),
+                    .out_e_ready    (col < MESH_COLS-1 ? router_in_w_ready[router_id + 1] : 1'b0),
                     
                     // West port
-                    .in_w_flit      (router_out_w[router_id - 1]),
-                    .in_w_valid     (router_out_w_valid[router_id - 1]),
+                    .in_w_flit      (col > 0 ? router_out_e[router_id - 1] : '0),
+                    .in_w_valid     (col > 0 ? router_out_e_valid[router_id - 1] : 1'b0),
                     .in_w_ready     (router_in_w_ready[router_id]),
-                    .out_w_flit     (router_in_w[router_id]),
-                    .out_w_valid    (router_in_w_valid[router_id]),
-                    .out_w_ready    (router_out_w_ready[router_id - 1]),
+                    .out_w_flit     (router_out_w[router_id]),
+                    .out_w_valid    (router_out_w_valid[router_id]),
+                    .out_w_ready    (col > 0 ? router_in_e_ready[router_id - 1] : 1'b0),
                     
                     // Local port
                     .local_in_flit  (router_local_in[router_id]),

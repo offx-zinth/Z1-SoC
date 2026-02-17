@@ -169,9 +169,7 @@ module soc_top (
     logic            cpu_rready [7:0];
     
     // CPU interrupts
-    logic            cpu_irq_ext [7:0];
-    logic            cpu_irq_timer [7:0];
-    logic            cpu_irq_soft [7:0];
+    logic [31:0]     periph_irq;
     
     // CPU complex instance
     cpu_complex cpu_complex_inst (
@@ -212,9 +210,9 @@ module soc_top (
         .m_axi_rready   (cpu_rready),
         
         // Interrupts
-        .irq_ext        (cpu_irq_ext),
-        .irq_timer      (cpu_irq_timer),
-        .irq_soft       (cpu_irq_soft),
+        .irq_ext        (periph_irq[7:0]),
+        .irq_timer      ('0),
+        .irq_soft       ('0),
         
         // Debug
         .debug_halt_req ('0),
@@ -440,6 +438,39 @@ module soc_top (
     // Network-on-Chip
     //=========================================================================
     
+    // NoC to Memory interface
+    logic [7:0]      mem_awid;
+    logic [47:0]     mem_awaddr;
+    logic [7:0]      mem_awlen;
+    logic [2:0]      mem_awsize;
+    logic [1:0]      mem_awburst;
+    logic [3:0]      mem_awqos;
+    logic            mem_awvalid;
+    logic            mem_awready;
+    logic [511:0]    mem_wdata;
+    logic [63:0]     mem_wstrb;
+    logic            mem_wlast;
+    logic            mem_wvalid;
+    logic            mem_wready;
+    logic [7:0]      mem_bid;
+    logic [1:0]      mem_bresp;
+    logic            mem_bvalid;
+    logic            mem_bready;
+    logic [7:0]      mem_arid;
+    logic [47:0]     mem_araddr;
+    logic [7:0]      mem_arlen;
+    logic [2:0]      mem_arsize;
+    logic [1:0]      mem_arburst;
+    logic [3:0]      mem_arqos;
+    logic            mem_arvalid;
+    logic            mem_arready;
+    logic [7:0]      mem_rid;
+    logic [511:0]    mem_rdata;
+    logic [1:0]      mem_rresp;
+    logic            mem_rlast;
+    logic            mem_rvalid;
+    logic            mem_rready;
+
     noc_top noc_top_inst (
         .clk            (clk_noc),
         .rst_n          (rst_sync_n),
@@ -540,37 +571,37 @@ module soc_top (
         .dnpu_axi_rready(dnpu_rready),
         
         // Memory interface
-        .mem_axi_awid   (),
-        .mem_axi_awaddr (),
-        .mem_axi_awlen  (),
-        .mem_axi_awsize (),
-        .mem_axi_awburst(),
-        .mem_axi_awqos  (),
-        .mem_axi_awvalid(),
-        .mem_axi_awready(1'b1),
-        .mem_axi_wdata  (),
-        .mem_axi_wstrb  (),
-        .mem_axi_wlast  (),
-        .mem_axi_wvalid (),
-        .mem_axi_wready (1'b1),
-        .mem_axi_bid    ('0),
-        .mem_axi_bresp  ('0),
-        .mem_axi_bvalid ('0),
-        .mem_axi_bready (),
-        .mem_axi_arid   (),
-        .mem_axi_araddr (),
-        .mem_axi_arlen  (),
-        .mem_axi_arsize (),
-        .mem_axi_arburst(),
-        .mem_axi_arqos  (),
-        .mem_axi_arvalid(),
-        .mem_axi_arready(1'b1),
-        .mem_axi_rid    ('0),
-        .mem_axi_rdata  ('0),
-        .mem_axi_rresp  ('0),
-        .mem_axi_rlast  ('0),
-        .mem_axi_rvalid ('0),
-        .mem_axi_rready ()
+        .mem_axi_awid   (mem_awid),
+        .mem_axi_awaddr (mem_awaddr),
+        .mem_axi_awlen  (mem_awlen),
+        .mem_axi_awsize (mem_awsize),
+        .mem_axi_awburst(mem_awburst),
+        .mem_axi_awqos  (mem_awqos),
+        .mem_axi_awvalid(mem_awvalid),
+        .mem_axi_awready(mem_awready),
+        .mem_axi_wdata  (mem_wdata),
+        .mem_axi_wstrb  (mem_wstrb),
+        .mem_axi_wlast  (mem_wlast),
+        .mem_axi_wvalid (mem_wvalid),
+        .mem_axi_wready (mem_wready),
+        .mem_axi_bid    (mem_bid),
+        .mem_axi_bresp  (mem_bresp),
+        .mem_axi_bvalid (mem_bvalid),
+        .mem_axi_bready (mem_bready),
+        .mem_axi_arid   (mem_arid),
+        .mem_axi_araddr (mem_araddr),
+        .mem_axi_arlen  (mem_arlen),
+        .mem_axi_arsize (mem_arsize),
+        .mem_axi_arburst(mem_arburst),
+        .mem_axi_arqos  (mem_arqos),
+        .mem_axi_arvalid(mem_arvalid),
+        .mem_axi_arready(mem_arready),
+        .mem_axi_rid    (mem_rid),
+        .mem_axi_rdata  (mem_rdata),
+        .mem_axi_rresp  (mem_rresp),
+        .mem_axi_rlast  (mem_rlast),
+        .mem_axi_rvalid (mem_rvalid),
+        .mem_axi_rready (mem_rready)
     );
     
     //=========================================================================
@@ -583,37 +614,37 @@ module soc_top (
         .rst_n          (rst_mem_n),
         
         // AXI from NoC
-        .s_axi_awid     ('0),
-        .s_axi_awaddr   ('0),
-        .s_axi_awlen    ('0),
-        .s_axi_awsize   ('0),
-        .s_axi_awburst  ('0),
-        .s_axi_awqos    ('0),
-        .s_axi_awvalid  ('0),
-        .s_axi_awready  (),
-        .s_axi_wdata    ('0),
-        .s_axi_wstrb    ('0),
-        .s_axi_wlast    ('0),
-        .s_axi_wvalid   ('0),
-        .s_axi_wready   (),
-        .s_axi_bid      (),
-        .s_axi_bresp    (),
-        .s_axi_bvalid   (),
-        .s_axi_bready   ('0),
-        .s_axi_arid     ('0),
-        .s_axi_araddr   ('0),
-        .s_axi_arlen    ('0),
-        .s_axi_arsize   ('0),
-        .s_axi_arburst  ('0),
-        .s_axi_arqos    ('0),
-        .s_axi_arvalid  ('0),
-        .s_axi_arready  (),
-        .s_axi_rid      (),
-        .s_axi_rdata    (),
-        .s_axi_rresp    (),
-        .s_axi_rlast    (),
-        .s_axi_rvalid   (),
-        .s_axi_rready   ('0),
+        .s_axi_awid     (mem_awid),
+        .s_axi_awaddr   (mem_awaddr),
+        .s_axi_awlen    (mem_awlen),
+        .s_axi_awsize   (mem_awsize),
+        .s_axi_awburst  (mem_awburst),
+        .s_axi_awqos    (mem_awqos),
+        .s_axi_awvalid  (mem_awvalid),
+        .s_axi_awready  (mem_awready),
+        .s_axi_wdata    (mem_wdata),
+        .s_axi_wstrb    (mem_wstrb),
+        .s_axi_wlast    (mem_wlast),
+        .s_axi_wvalid   (mem_wvalid),
+        .s_axi_wready   (mem_wready),
+        .s_axi_bid      (mem_bid),
+        .s_axi_bresp    (mem_bresp),
+        .s_axi_bvalid   (mem_bvalid),
+        .s_axi_bready   (mem_bready),
+        .s_axi_arid     (mem_arid),
+        .s_axi_araddr   (mem_araddr),
+        .s_axi_arlen    (mem_arlen),
+        .s_axi_arsize   (mem_arsize),
+        .s_axi_arburst  (mem_arburst),
+        .s_axi_arqos    (mem_arqos),
+        .s_axi_arvalid  (mem_arvalid),
+        .s_axi_arready  (mem_arready),
+        .s_axi_rid      (mem_rid),
+        .s_axi_rdata    (mem_rdata),
+        .s_axi_rresp    (mem_rresp),
+        .s_axi_rlast    (mem_rlast),
+        .s_axi_rvalid   (mem_rvalid),
+        .s_axi_rready   (mem_rready),
         
         // DDR5 PHY
         .ddr_ck_p       (ddr_ck_p),
@@ -635,8 +666,6 @@ module soc_top (
     //=========================================================================
     // Peripheral Subsystem
     //=========================================================================
-    
-    logic [31:0] periph_irq;
     
     periph_subsystem periph_subsystem_inst (
         .clk            (clk_periph),
@@ -722,51 +751,6 @@ module soc_top (
         .irq            (periph_irq)
     );
     
-    //=========================================================================
-    // CPU Complex Wrapper
-    //=========================================================================
-    
-    cpu_complex cpu_complex_inst (
-        .clk            (clk_cpu),
-        .rst_n          (rst_cpu_n),
-        
-        // AXI interfaces to NoC
-        .m_axi_awid     (cpu_awid),
-        .m_axi_awaddr   (cpu_awaddr),
-        .m_axi_awlen    (cpu_awlen),
-        .m_axi_awsize   (cpu_awsize),
-        .m_axi_awburst  (cpu_awburst),
-        .m_axi_awqos    (cpu_awqos),
-        .m_axi_awvalid  (cpu_awvalid),
-        .m_axi_awready  (cpu_awready),
-        .m_axi_wdata    (cpu_wdata),
-        .m_axi_wstrb    (cpu_wstrb),
-        .m_axi_wlast    (cpu_wlast),
-        .m_axi_wvalid   (cpu_wvalid),
-        .m_axi_wready   (cpu_wready),
-        .m_axi_bid      (cpu_bid),
-        .m_axi_bresp    (cpu_bresp),
-        .m_axi_bvalid   (cpu_bvalid),
-        .m_axi_bready   (cpu_bready),
-        .m_axi_arid     (cpu_arid),
-        .m_axi_araddr   (cpu_araddr),
-        .m_axi_arlen    (cpu_arlen),
-        .m_axi_arsize   (cpu_arsize),
-        .m_axi_arburst  (cpu_arburst),
-        .m_axi_arqos    (cpu_arqos),
-        .m_axi_arvalid  (cpu_arvalid),
-        .m_axi_arready  (cpu_arready),
-        .m_axi_rid      (cpu_rid),
-        .m_axi_rdata    (cpu_rdata),
-        .m_axi_rresp    (cpu_rresp),
-        .m_axi_rlast    (cpu_rlast),
-        .m_axi_rvalid   (cpu_rvalid),
-        .m_axi_rready   (cpu_rready),
-        
-        .irq_ext        (periph_irq[7:0]),
-        .irq_timer      ('0),
-        .irq_soft       ('0)
-    );
     
     //=========================================================================
     // LED Status

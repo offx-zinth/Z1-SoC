@@ -274,16 +274,16 @@ module dnpu_top #(
     assign s_axi_rvalid = s_axi_arvalid;
     
     always_comb begin
-        s_axi_rdata = 32'd0;
+        s_axi_rdata = 64'd0;
         case (s_axi_araddr[7:0])
-            8'h00: s_axi_rdata = dnpu_cmd_reg;
-            8'h04: s_axi_rdata = dnpu_status_reg;
-            8'h10: s_axi_rdata = dnpu_config_reg[0];
-            8'h14: s_axi_rdata = dnpu_config_reg[1];
-            8'h18: s_axi_rdata = dnpu_config_reg[2];
-            8'h1C: s_axi_rdata = dnpu_config_reg[3];
-            8'h20: s_axi_rdata = dnpu_config_reg[4];
-            default: s_axi_rdata = 32'd0;
+            8'h00: s_axi_rdata = {32'd0, dnpu_cmd_reg};
+            8'h04: s_axi_rdata = {32'd0, dnpu_status_reg};
+            8'h10: s_axi_rdata = {32'd0, dnpu_config_reg[0]};
+            8'h14: s_axi_rdata = {32'd0, dnpu_config_reg[1]};
+            8'h18: s_axi_rdata = {32'd0, dnpu_config_reg[2]};
+            8'h1C: s_axi_rdata = {32'd0, dnpu_config_reg[3]};
+            8'h20: s_axi_rdata = {32'd0, dnpu_config_reg[4]};
+            default: s_axi_rdata = 64'd0;
         endcase
     end
 
