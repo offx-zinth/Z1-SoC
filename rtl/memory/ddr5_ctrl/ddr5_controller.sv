@@ -204,7 +204,7 @@ module ddr5_controller (
                 .ddr_ck_n       (ddr_ck_n[ch]),
                 .ddr_cs_n       (ddr_cs_n[ch]),
                 .ddr_act_n      (ddr_act_n[ch]),
-                .ddr_ca         (ddr_ca[7:0]),
+                .ddr_ca         (ddr_ca[ch*8 +: 8]),
                 .ddr_par        (ddr_par[ch]),
                 .ddr_dq         (ddr_dq[ch]),
                 .ddr_dqs_p      (ddr_dqs_p[ch]),
